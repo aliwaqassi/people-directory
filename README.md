@@ -33,7 +33,7 @@ npm run dev -- --host localhost
 
 Open **http://localhost:5173**. The frontend's API base URL is **http://localhost:8080**, configurable with `VITE_API_BASE_URL` (restart Vite after changing it). CORS permits localhost and 127.0.0.1 on port 5173; change the origin list through the backend `.env` when using another host. Only `backend/public` should be served by a web server.
 
-SQLite data persists in `backend/writable/users.sqlite`. Do not put it in Git. The seeder adds ten fictional users and skips existing sample emails, so running it again is safe. No existing database was reused. Tests use an isolated SQLite test database, never the application database. `php spark migrate:rollback` removes the table and its data; use only when intentionally resetting your local database.
+SQLite data persists in `backend/writable/users.sqlite`. Do not put it in Git. The seeder adds ten fictional users and skips existing sample emails, so running it again is safe. Tests use an isolated SQLite test database, never the application database. `php spark migrate:rollback` removes the table and its data; use only when intentionally resetting your local database.
 
 ## Demo
 
@@ -64,7 +64,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The backend tests exercise HTTP routing, validation, migrations, seeding, the model, and database writes. Frontend tests verify accessible validation and loading/error/empty states. The DOM integration test verifies real API CRUD, persistence after remount, cancelled deletion and search. Playwright scenarios cover reload and mobile viewport behavior, but could not execute here because the downloaded Chromium process exits with SIGTRAP before opening a page. Run the browser command above on an unrestricted local machine. The production build runs TypeScript checks. See `IMPLEMENTATION_NOTES.md` for actual observed results.
+The backend tests exercise HTTP routing, validation, migrations, seeding, the model, and database writes. Frontend tests verify accessible validation and loading/error/empty states. The DOM integration test verifies real API CRUD, persistence after remount, cancelled deletion and search. Playwright scenarios cover reload and mobile viewport behavior, but remain unverified: Chromium exited with SIGTRAP before opening a page in the original test environment. To verify these scenarios, run the browser commands above on a machine where Chromium can launch. The passing DOM integration test does not replace real-browser verification. The production build runs TypeScript checks. See `IMPLEMENTATION_NOTES.md` for actual observed results.
 
 ## API contract
 
@@ -96,32 +96,12 @@ Names allow 80 characters each, email 254, gender 40, telephone 30. All strings 
 - `backend/app/Database`: migration and repeatable seeder
 - `frontend/src/components`: native accessible dialogs, form, delete confirmation
 - `frontend/src/api.ts`: fetch adapter and structured API errors
-- `docs/completed-assessment.md`: candidate fields and six technical answers
 
 The small assessment deliberately has no login, server-side pagination, optimistic concurrency, or deployment. CORS is a browser origin policy, not authentication. This API is for local demonstration; production authentication, authorization and CSRF protections are described as proposed work in the written answers. Search currently filters the fetched list locally; the 500,000-row design is discussed separately.
 
-## Submission
 
-The supplied name, email, profile URL and experience years are filled in. Review these details and complete the genuine personal reflection in Q6 before submission. The PDF preserves all original assessment requirements and questions, with answers immediately below each Section 3 question. It is reflowed for readability rather than a visual replica of the Word template. The original Word file was reviewed against the implementation. Re-export the PDF after editing its Markdown source.
+## Repository
 
-To regenerate the answer PDF from the project root (Python 3.10+):
+Source: https://github.com/aliwaqassi/people-directory
 
-```sh
-python3 -m venv .venv
-.venv/bin/pip install reportlab==4.4.10
-.venv/bin/python scripts/generate_assessment_pdf.py
-```
-
-This writes `docs/completed-assessment.pdf`. The application itself does not require Python.
-
-Create an empty public GitHub/GitLab repository in your chosen account, then:
-
-```sh
-git add .
-git commit -m "Complete user management technical assessment"
-git branch -M main
-git remote add origin YOUR_PUBLIC_REPOSITORY_URL
-git push -u origin main
-```
-
-Before committing, inspect `git status --short` and `git diff --cached --stat`. Do not add `.env`, database files, `vendor`, `node_modules`, test output or local caches. Both lockfiles and `.env.example` files belong in the submission. Share the public repository link and finalized PDF/Word answer document. A source ZIP excluding dependencies and local data is also provided as the allowed alternative. No repository has been published or deployment provisioned by this task.
+The completed technical assessment is submitted separately. Keep actual environment files, database files, dependencies and generated test/build output out of version control. Commit the example environment files and dependency lockfiles.

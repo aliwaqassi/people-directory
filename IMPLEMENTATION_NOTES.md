@@ -2,7 +2,7 @@
 
 ## Delivered architecture and assumptions
 
-- Fresh workspace inspected before changes; no pre-existing project or user work was replaced. A CodeIgniter Composer appstarter was installed in `backend`, with a React TypeScript Vite app in `frontend`.
+- The application uses a CodeIgniter Composer appstarter in `backend` and a React TypeScript Vite app in `frontend`.
 - Runtime observed: PHP 8.4.16 with intl, mbstring and SQLite3; Composer 2.9.5; Node 22.15.0; npm 10.9.2. Installed framework is CodeIgniter 4.7.7. Installed frontend runtime dependencies are React/React DOM 19.3.1 and TanStack Query 5.108.7; Vite is 7.3.8. Lockfiles capture exact dependency versions.
 - CodeIgniter 4.7 requires PHP 8.2+, which satisfies the brief's 8.1+ requirement while respecting the actual framework minimum. Reference: https://codeigniter.com/user_guide/installation/upgrade_470.html
 - Persistent SQLite storage was chosen because no database engine was mandated and the environment already provides its PHP extension. The migration creates the literal `USER` table and a unique email index. Application data is `backend/writable/users.sqlite`; isolated PHPUnit data is `backend/writable/tests.sqlite` with a test prefix. Neither is included in source control or the source ZIP.
@@ -14,7 +14,7 @@
 
 ## Commands and observed results
 
-Commands below are portable forms; this host needed the PHP executable from Laravel Herd because it is added by the login-shell profile. Downloads and caches were kept under ignored `work/`.
+The following commands and results were recorded during implementation and verification.
 
 | Command | Observed result |
 | --- | --- |
@@ -36,9 +36,6 @@ Commands below are portable forms; this host needed the PHP executable from Lara
 | `curl` OPTIONS with PUT/content-type preflight | HTTP 204; expected origin, headers and methods returned |
 | `npx playwright install chromium` | Browser and headless shell downloaded successfully |
 | `npm run test:e2e` | **Blocked before test execution**: Chromium exits with SIGTRAP before opening a page; browser logs include failure to register macOS power notifications. No browser scenario is reported as passed |
-| Alternate in-app browser | Observed rendered directory with all ten sample users. Connection subsequently became unstable; full interactive verification was not completed through this channel |
-| PDF generator and page rendering | Answer PDF produced; rendered page images visually inspected |
-| Git status and ignore checks | Local repository initialized; `.env`, dependencies, SQLite data, build/test output and caches excluded. No commit or remote publication performed |
 
 ## Fixes made during verification
 
@@ -46,22 +43,26 @@ Commands below are portable forms; this host needed the PHP executable from Lara
 - The initial CORS feature test retained an earlier request's header inside the framework test process. An untrusted-origin test passes in isolation and real HTTP requests behave correctly. The test now clears that shared response header before its separate request; all API tests pass together.
 - A component test detected inline error text being included in a field's accessible label. Error messages were moved outside labels while keeping aria-describedby links; the test then passed.
 - Code-coverage generation is disabled for the normal test command because this PHP installation has no coverage driver. Test execution and assertions run normally; no coverage percentage is claimed.
-- PDF tooling was installed only into ignored task-local directories. The delivered generator needs Python 3.10+ and ReportLab 4.4.10, while the web application itself does not need Python.
 
-## Submission and remaining candidate work
 
-The source ZIP includes README, both example environment files, lockfiles, migration, seeder, all tests, answer Markdown/PDF and its regeneration script. It excludes vendor, node_modules, actual environment files, database files, Git metadata, caches and generated build/test results. The ZIP is the brief's permitted alternative to publishing a public repository; no account or repository URL was guessed.
+## Browser testing and verification limits
 
-Muhammad Ali has supplied his email, exact experience years for all nine technology categories and GitHub profile. These are filled in the answer source and PDF. A genuine technical-decision reflection remains pending. Before submission, regenerate the PDF after completing Q6. If using a public repository instead of the ZIP, choose the destination account/repository and follow the README commands. Optional live deployment was not provisioned.
+The Playwright suite covers browser reload and mobile viewport behavior. Chromium was installed successfully, but the browser process exited with SIGTRAP before opening a page in the original environment. No Playwright scenario is claimed as passed. The real-HTTP DOM integration test passed, but it does not verify native browser focus, layout, or real-browser CORS behavior.
 
-The only outstanding execution check is the Playwright browser suite. Run `npx playwright install chromium` and `npm run test:e2e` on a machine where Chromium can launch, with the backend running. The passing real-HTTP DOM test checks application behavior but does not replace visual, layout, native focus or real-browser CORS verification. The browser tests and their exact commands remain included.
+To rerun the browser suite, start the backend with a migrated and seeded local database, then run:
 
-## Original document reconciliation
+```sh
+cd frontend
+npx playwright install chromium
+npm run test:e2e
+```
 
-The candidate subsequently supplied Developer_Technical_Test.docx. Its complete original requirements and tables were reviewed against the implementation. No additional compulsory Section 2 feature was identified. The answer PDF was corrected to retain the original questions and put answers beneath them; it is a reflowed PDF, not a visual replica of the Word template. The original-file-unavailable statement was removed from README and the current answer document. See docs/original-requirements-review.md for the detailed mapping, SQLite interpretation and remaining candidate work.
+Use a local test environment rather than a shared or production database. Confirm the reload and mobile scenarios before marking browser verification complete.
 
-During this review, the backend suite (12 tests, 38 assertions), component suite (3 tests), production build and real-API DOM workflow (1 test) passed again. An initial live-API retry was blocked by local network permissions (EPERM); it passed after permission was restored. The existing browser-suite limitation remains disclosed. No personal details were inferred from local application records.
+The backend suite (12 tests, 38 assertions), frontend component suite (3 tests), production build and real-API DOM workflow (1 test) were also reported passing during the subsequent verification run. These are recorded results, not a new execution of the tests.
 
-## Candidate details update
+## Repository and submission
 
-Filled Section 1 using the candidate-supplied name, email, GitHub profile and nine experience values, interpreted as years. The Q6 reflection is unchanged, honoring the instruction to hold the discussed example out of the PDF. No personal history was inferred. The PDF remains a draft until Q6 is completed.
+Source: https://github.com/aliwaqassi/people-directory
+
+The completed technical assessment is submitted separately. The application does not require Python or a PDF generation tool.
